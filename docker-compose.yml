@@ -11,8 +11,13 @@ services:
       RABBITMQ_DEFAULT_PASS: guest
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  postgres:
+  postgres-proposal:
     image: postgres:16
     container_name: postgres_proposals
     environment:
@@ -22,8 +27,71 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_proposal_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proposal_user -d proposaldb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres-contract:
+    image: postgres:16
+    container_name: postgres_contracts
+    environment:
+      POSTGRES_USER: contract_user
+      POSTGRES_PASSWORD: contract_pass
+      POSTGRES_DB: contractdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_contract_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contract_user -d contractdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  proposal-service:
+    build:
+      context: ./ProposalService
+      dockerfile: Dockerfile
+    container_name: proposal_service
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres-proposal;Database=proposaldb;Username=proposal_user;Password=proposal_pass
+      - amqp__url=amqp://rabbitmq:5672
+      - amqp__user=guest
+      - amqp__password=guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres-proposal:
+        condition: service_healthy
+
+  contract-service:
+    build:
+      context: ./ContractService
+      dockerfile: Dockerfile
+    container_name: contract_service
+    ports:
+      - "5001:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres-contract;Database=contractdb;Username=contract_user;Password=contract_pass
+      - amqp__url=amqp://rabbitmq:5672
+      - amqp__user=guest
+      - amqp__password=guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres-contract:
+        condition: service_healthy
+      proposal-service:
+        condition: service_started
 
 volumes:
   rabbitmq_data:
-  postgres_data:
+  postgres_proposal_data:
+  postgres_contract_data:

@@ -6,9 +6,9 @@ namespace Application;
 
 public static class ServiceApplicationExtensions
 {
-    public static IServiceCollection ApplicationService(this IServiceCollection services)
+    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        services.AddTransient<IProposalService, ProposalServiceManager>();
+        services.AddTransient<IContractService, ContractServiceManager>();
 
         return services;
     }

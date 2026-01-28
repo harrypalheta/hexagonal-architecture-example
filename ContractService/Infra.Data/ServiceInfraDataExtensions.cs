@@ -13,10 +13,10 @@ public static class ServiceInfraDataExtensions
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
 
-        services.AddDbContext<ProposalContext>(options =>
+        services.AddDbContext<ContractContext>(options =>
             options.UseNpgsql(connectionString));
 
-        services.AddTransient<IProposalRepository, ProposalRepository>();
+        services.AddTransient<IContractRepository, ContractRepository>();
 
         return services;
     }

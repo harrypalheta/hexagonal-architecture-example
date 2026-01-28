@@ -13,28 +13,33 @@ namespace Infra.Data.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Proposals",
+                name: "Contracts",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    CustomerName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    CustomerCpf = table.Column<string>(type: "character varying(11)", maxLength: 11, nullable: false),
-                    CoverageValue = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    ProposalId = table.Column<int>(type: "integer", nullable: false),
+                    ContractDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Status = table.Column<int>(type: "integer", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Proposals", x => x.Id);
+                    table.PrimaryKey("PK_Contracts", x => x.Id);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Contracts_ProposalId",
+                table: "Contracts",
+                column: "ProposalId",
+                unique: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Proposals");
+                name: "Contracts");
         }
     }
 }

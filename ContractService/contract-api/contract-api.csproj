@@ -4,7 +4,6 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>proposal_api</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,7 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Application\Application.csproj" />
     <ProjectReference Include="..\Infra.Data\Infra.Data.csproj" />
-    <ProjectReference Include="..\Infra.RabbitMqProducer\Infra.RabbitMqProducer.csproj" />
+    <ProjectReference Include="..\Infra.RabbitMqConsumer\Infra.RabbitMqConsumer.csproj" />
   </ItemGroup>
 
 </Project>
